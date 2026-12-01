@@ -1,5 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Plus, Upload } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +10,7 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 import { useTranslation } from '@/lib/i18n';
+import { create as createImport } from '@/routes/imports';
 import { create, index, show } from '@/routes/roadmaps';
 
 type RoadmapSummary = {
@@ -46,12 +47,20 @@ export default function RoadmapsIndex({
                         </p>
                     </div>
 
-                    <Button asChild>
-                        <Link href={create()}>
-                            <Plus />
-                            {t('New roadmap')}
-                        </Link>
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" asChild>
+                            <Link href={createImport()}>
+                                <Upload />
+                                {t('Import')}
+                            </Link>
+                        </Button>
+                        <Button asChild>
+                            <Link href={create()}>
+                                <Plus />
+                                {t('New roadmap')}
+                            </Link>
+                        </Button>
+                    </div>
                 </div>
 
                 {roadmaps.length === 0 ? (

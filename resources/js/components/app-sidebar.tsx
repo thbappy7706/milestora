@@ -1,8 +1,13 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid, Map, Plus } from 'lucide-react';
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    Map,
+    Plus,
+    Upload,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { AppearanceToggle } from '@/components/appearance-toggle';
-import { LanguageSwitcher } from '@/components/language-switcher';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
@@ -18,6 +23,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useTranslation } from '@/lib/i18n';
 import { dashboard } from '@/routes';
+import { create as createImport } from '@/routes/imports';
 import { create as createRoadmap, index as roadmaps } from '@/routes/roadmaps';
 import type { NavItem } from '@/types';
 
@@ -31,6 +37,11 @@ const mainNavItems: NavItem[] = [
         title: 'Roadmaps',
         href: roadmaps(),
         icon: Map,
+    },
+    {
+        title: 'Import',
+        href: createImport(),
+        icon: Upload,
     },
 ];
 
@@ -57,16 +68,11 @@ export function AppSidebar() {
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
                             <Link href={dashboard()} prefetch>
-                                <AppLogo />
+                                <AppLogo variant="sidebar" />
                             </Link>
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
-
-                <div className="flex items-center gap-1 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
-                    <LanguageSwitcher />
-                    <AppearanceToggle />
-                </div>
             </SidebarHeader>
 
             <SidebarContent>

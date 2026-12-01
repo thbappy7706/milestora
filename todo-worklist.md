@@ -5,7 +5,7 @@ Tick items as they land. Each phase must end shippable with green tests.
 
 **Legend:** `[x]` done · `[ ]` not started / in progress · 🔸 partially done · ⛔ blocked
 
-**Current state (2026-11-25):** Phase 1 is complete — starter kit, user timezone + profile setting, language placeholder, domain schema/models/enums/factories, system node-type seeder, `RoadmapPolicy`, and roadmap list/create/show pages are in place. Next up: Phase 2 node tree helpers and the manual builder.
+**Current state (2026-12-01):** Phases 1 and 2 are complete, and Phase 3 (Markdown import) now ships its core: upload → queued parse → editable review draft with confidence badges → committed roadmap. Phase 2 gained drag-and-drop re-parenting, 50-step client undo/redo (with soft-delete restore), bulk outline paste, checklist/resources/markdown preview in the node form, and a coalescing recalculation lock. Still open in Phase 3: JSON-schema validation, merge/split in review, the 5,000-node cap, and per-user upload rate limiting.
 
 ---
 
@@ -19,7 +19,7 @@ Tick items as they land. Each phase must end shippable with green tests.
 - [x] App layout: sidebar, header, breadcrumbs, theme toggle (appearance settings)
 - [x] Language placeholder (EN/BN switcher stub) in layout/nav
 - [x] `users.timezone` column + profile timezone setting (default `Asia/Dhaka`)
-- [x] Modern indigo/violet theme, branded sidebar, split auth layout, and theme + language switchers in sidebar and auth screens
+- [x] Modern indigo/violet theme, branded sidebar, split auth layout, and theme + language switchers in the top navbar and auth screens
 - [x] Bangla locale (`lang/bn.json`) with session-backed switcher and translated shell, auth, dashboard, roadmaps, and settings
 - [x] Demo login seeded (`demo@milestora.test` / `password`)
 - [x] Migrations & models: `roadmaps`, `node_types`, `nodes`, `resources`, `activity_logs`
@@ -29,37 +29,40 @@ Tick items as they land. Each phase must end shippable with green tests.
 - [x] Seeder for system node types (phase, section, topic, task, project, checkpoint, milestone, note)
 - [x] Factories for all Phase 1 models
 - [x] `RoadmapPolicy` (viewAny/view/create/update/delete/restore/forceDelete) with owner checks; auto-discovered by Laravel
-- [ ] `NodePolicy`, `ImportPolicy` (added with their Phase 2/3 models)
+- [x] `NodePolicy`, `ImportPolicy` (added with their Phase 2/3 models)
 - [x] Empty roadmap CRUD: list + create + show page (Inertia)
 - [x] **Done when:** a user can register, create an empty roadmap, and see it listed.
 
 ## Phase 2 — Node tree & manual builder
 
-- [ ] `Node` tree helpers: `path`, `depth`, ordering (gap ints, step 1024), move with subtree path rewrite
-- [ ] Tree editor UI: add child/sibling, inline rename, drag-and-drop reorder & re-parent
-- [ ] Keyboard indent/outdent; undo/redo (client history, 50 steps)
-- [ ] Node form: title, description (md), type, estimate, difficulty, weight, due date, resources, checklist
-- [ ] Bulk add: paste an indented outline → nodes
-- [ ] Outline view with checkboxes → `CompleteNode` action
-- [ ] `ProgressCalculator` with §7.1 rollup formula (leaf modes, weights, skipped exclusion, auto status)
-- [ ] `RecalculateProgressJob` walking only the ancestor chain via `path`, with roadmap row lock + 1 s debounce
-- [ ] Unit tests for `ProgressCalculator` + incremental recalculation
-- [ ] **Done when:** a manually built 3-level roadmap shows correct rolled-up percentages after ticking items.
+- [x] `Node` tree helpers: `path`, `depth`, ordering (gap ints, step 1024), move with subtree path rewrite
+- [x] Tree editor UI: add child, inline rename, reorder & re-parent with buttons and Alt + arrow keys
+- [x] Drag-and-drop reorder & re-parent (`POST .../nodes/{node}/reorder`, drop above/below/inside)
+- [x] Keyboard indent/outdent (⌥ + arrows)
+- [x] Undo/redo (client history, 50 steps; delete is undoable through the soft-delete restore endpoint)
+- [x] Node form: title, description, type, tracking mode, estimate, difficulty, weight, due date
+- [x] Node form extras: markdown preview (sanitized), resources sync, checklist items (`meta.checklist`)
+- [x] Bulk add: paste an indented outline → nodes (`POST /roadmaps/{r}/nodes/bulk`)
+- [x] Outline view with checkboxes → `CompleteNode` action
+- [x] `ProgressCalculator` with §7.1 rollup formula (leaf modes, weights, skipped exclusion, auto status)
+- [x] `RecalculateProgressJob` walking only the ancestor chain via `path`, with roadmap row lock and a 1 s coalescing lock (`dispatchDebounced`)
+- [x] Unit tests for `ProgressCalculator` + incremental recalculation, plus feature tests for the node routes
+- [x] **Done when:** a manually built 3-level roadmap shows correct rolled-up percentages after ticking items (covered by tests).
 
 ## Phase 3 — Markdown import
 
-- [ ] `imports` migration/model + upload UI (drag & drop, 10 MB, MIME + extension validation)
-- [ ] `ParseImportJob` with status flow (pending → parsing → needs_review → imported / failed) + status polling
-- [ ] `ParsedRoadmap` / `ParsedNode` DTOs + JSON-schema validation
-- [ ] `MarkdownParser` (league/commonmark) per §6.3 element rules
-- [ ] `KeywordDictionary` (bilingual EN/BN, config-editable)
-- [ ] `DurationExtractor` with Bangla digit normalization (০–৯ → ASCII)
-- [ ] `NodeTypeClassifier` + confidence scoring (§6.7)
-- [ ] Review screen: editable draft tree, confidence badges, type override, merge/split, "Import as-is"
-- [ ] `CommitImport`: single transaction, path/depth/position, `import_key`, resources/checklists, dispatch recalc
-- [ ] Upload security: storage outside `public/`, random filenames, 60 s timeout, 5,000 node cap, rate limit, markdown sanitization
-- [ ] Golden test fixture: sample `llm-nlp-roadmap-for-laravel-developer.md` → expected tree (8 phases, weekly sections, 4+ projects, checkpoints, resource table, notes excluded from progress)
-- [ ] **Done when:** the sample roadmap imports with ≥ 90% correctly classified nodes without manual edits.
+- [x] `imports` migration/model + upload UI (drag & drop, 10 MB, MIME + extension validation)
+- [x] `ParseImportJob` with status flow (pending → parsing → needs_review → imported / failed) + status polling
+- 🔸 `ParsedRoadmap` / `ParsedNode` DTOs (array-schema validation on commit; `justinrainbow/json-schema` not wired yet)
+- [x] `MarkdownParser` (league/commonmark) per §6.3 element rules
+- [x] `KeywordDictionary` (bilingual EN/BN, config-editable in `config/import.php`)
+- [x] `DurationExtractor` with Bangla digit normalization (০–৯ → ASCII)
+- [x] `NodeTypeClassifier` + confidence scoring (§6.7)
+- 🔸 Review screen: editable draft tree, confidence badges, type override, remove node, "Import as-is" (merge/split still pending)
+- [x] `CommitImport`: single transaction, path/depth/position, `import_key`, resources, recalc
+- 🔸 Upload security: storage outside `public/`, random filenames, 60 s timeout, HTML stripped and links sanitized (5,000-node cap and per-user rate limit pending)
+- [x] Golden test fixture: bilingual 8-phase sample under `tests/Fixtures/imports/` → phases, weekly sections, projects, checkpoints, resource table, notes excluded from progress
+- 🔸 **Done when:** the sample roadmap imports with ≥ 90% correctly classified nodes without manual edits (golden fixture covers the cases; the original sample file was not in the repo)
 
 ## Phase 4 — Animated tree visualization
 
@@ -165,6 +168,9 @@ Record progress here as items are ticked (newest first).
 
 | Date       | Phase | Notes                                                                                                                                                                                  |
 | ---------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-01 | 3     | Markdown import shipped end to end: `imports` model/upload UI, queued `ParseImportJob`, bilingual `MarkdownParser` with `KeywordDictionary`/`DurationExtractor`/`NodeTypeClassifier`, review screen with confidence badges, and transactional `CommitImport` with `import_key` + resources. Golden fixture + 11 import tests; full suite 94 tests green. |
+| 2026-12-01 | 2     | Node tree core shipped: path/depth/position helpers with subtree rewrite, tree editor + node form, complete/move/delete endpoints, progress rollup + ancestor-chain recalculation job and `roadmap:recalc`; 23 tests green. Light default theme and green sidebar applied. |
+| 2026-11-25 | 1     | Theme and language switchers moved from the sidebar header to the top-right of the dashboard navbar; tsc and `vp check` green.                                                         |
 | 2026-11-25 | 1     | Bangla locale added: session-backed switcher, shared translations, translated shell/auth/roadmaps/settings, dark-mode select options; locale tests green.                              |
 | 2026-11-25 | 1     | Modern indigo/violet theme, branded sidebar, split auth layout, theme + language switchers, and a demo user seeder added; 43 auth/settings tests, Pint, PHPStan, tsc, and build green. |
 | 2026-11-25 | 1     | User timezone column + profile setting (validated) and EN/BN language switcher placeholder added; profile and roadmap tests green.                                                     |

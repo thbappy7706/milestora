@@ -3,9 +3,14 @@ import { usePage } from '@inertiajs/react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import { useTranslation } from '@/lib/i18n';
 
-export default function AppLogo() {
+export default function AppLogo({
+    variant = 'default',
+}: {
+    variant?: 'default' | 'sidebar';
+}) {
     const { name } = usePage().props;
     const t = useTranslation();
+    const onDarkSidebar = variant === 'sidebar';
 
     return (
         <>
@@ -16,7 +21,13 @@ export default function AppLogo() {
                 <span className="truncate text-[13px] leading-tight font-semibold tracking-tight">
                     {name}
                 </span>
-                <span className="truncate text-[11px] font-normal text-muted-foreground">
+                <span
+                    className={
+                        onDarkSidebar
+                            ? 'truncate text-[11px] font-normal text-sidebar-foreground/70'
+                            : 'truncate text-[11px] font-normal text-muted-foreground'
+                    }
+                >
                     {t('Roadmap & skill tracker')}
                 </span>
             </div>

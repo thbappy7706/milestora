@@ -8,6 +8,11 @@ import {
     CardHeader,
     CardTitle,
 } from '@/components/ui/card';
+import {
+    NodeTree,
+    type NodeRow,
+    type NodeTypeOption,
+} from '@/components/roadmap/node-tree';
 import { useTranslation } from '@/lib/i18n';
 import { index } from '@/routes/roadmaps';
 
@@ -24,7 +29,15 @@ type RoadmapDetail = {
     target_end_date: string | null;
 };
 
-export default function ShowRoadmap({ roadmap }: { roadmap: RoadmapDetail }) {
+export default function ShowRoadmap({
+    roadmap,
+    nodes,
+    nodeTypes,
+}: {
+    roadmap: RoadmapDetail;
+    nodes: NodeRow[];
+    nodeTypes: NodeTypeOption[];
+}) {
     const t = useTranslation();
 
     return (
@@ -91,16 +104,11 @@ export default function ShowRoadmap({ roadmap }: { roadmap: RoadmapDetail }) {
                     </CardHeader>
 
                     <CardContent>
-                        <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-center">
-                            <p className="text-sm font-medium">
-                                {t('This roadmap is empty.')}
-                            </p>
-                            <p className="max-w-sm text-sm text-muted-foreground">
-                                {t(
-                                    'The tree editor arrives in the next phase. For now the roadmap is created and ready for nodes.',
-                                )}
-                            </p>
-                        </div>
+                        <NodeTree
+                            roadmapId={roadmap.id}
+                            nodes={nodes}
+                            nodeTypes={nodeTypes}
+                        />
                     </CardContent>
                 </Card>
             </div>
